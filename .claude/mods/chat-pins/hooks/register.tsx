@@ -2,6 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, RenderElement, RenderInput, RenderNode, RenderSurface } from 'claude-code'
 
 import type { Item } from '../types'
+import { fencesOf, locate, replaceAt } from './blocks'
 
 // Change the tag when Item's fields change: it declines what an earlier
 // version stored, which outlives a reload.
@@ -102,9 +103,73 @@ async function remove($: EngineInterface, id: string) {
   if ((await read($, items)).length === 0) await $.ui.close({ id: PANE })
 }
 
+// The key of the Box this mod wraps around a reply's n-th fenced block
+const blockKey = (row: string, n: number) => `block:${row}:${n}`
+
+type AlignSelf = 'auto' | 'flex-start' | 'center' | 'flex-end'
+const ALIGN: AlignSelf[] = ['auto', 'flex-start', 'center', 'flex-end']
+
+// A node's own `alignSelf`, as a prop to spread on the Box that wraps it
+const alignOf = (node: RenderNode): { alignSelf?: AlignSelf } => {
+  if (typeof node === 'string') return {}
+  const value = (node as { props?: { alignSelf?: unknown } }).props?.alignSelf
+  return ALIGN.includes(value as AlignSelf) ? { alignSelf: value as AlignSelf } : {}
+}
+
+// A block pin tries its own wrap first; the row's start is the fallback
 async function jump($: EngineInterface, item: Item) {
-  const moved = await $.ui.scroll({ to: { requestId: item.id }, block: 'start' })
+  const row = item.row ?? item.id
+  if (item.block !== undefined) {
+    const moved = await $.ui.scroll({ to: { key: blockKey(row, item.block) }, block: 'start' })
+    if (!('deny' in moved && moved.deny)) return
+  }
+  const moved = await $.ui.scroll({ to: { requestId: row }, block: 'start' })
   if ('deny' in moved && moved.deny) $.ui.toast(`pin: ${moved.deny}`)
+}
+
+// Each closed top-level fence of the reply block, found in the tree beneath
+// by its text (hooks/blocks.ts), wrapped in a keyed Box that `jump` scrolls
+// to, with a "+" at its top-right corner to pin that block alone.
+// The mark stays visible, dim: a hover reveal lights only inside the nearest
+// keyed Box, and the renderer's own block Box beneath keeps its own key
+async function withBlockMarks($: EngineInterface, e: RenderInput<'AssistantMessage'>, drawn: RenderElement): Promise<RenderElement> {
+  const fences = fencesOf(e.props.text)
+  if (fences.length === 0) return drawn
+  const found = locate(drawn, fences)
+  if (found.length === 0) return drawn
+  const { Box, Button } = $.ui.resolve(e)
+  const pinned = await read($, items)
+  let tree = drawn
+  for (const { fence, path } of found) {
+    const id = `${e.requestId}#${fence.n}`
+    const isPinned = pinned.some(one => one.id === id)
+    const item: Item = {
+      id,
+      row: e.requestId,
+      block: fence.n,
+      lang: fence.lang,
+      isReply: true,
+      text: oneLine(fence.code.find(line => line.trim() !== '') ?? fence.lang),
+      body: `${'`'.repeat(3)}${fence.lang}\n${fence.code.join('\n')}\n${'`'.repeat(3)}`,
+    }
+    // The wrap takes the block's own alignment: a content-sized block stays
+    // so, and the mark lands on its corner instead of the row's edge
+    tree = replaceAt(tree, path, node => (
+      <Box key={blockKey(e.requestId, fence.n)} flexDirection="column" {...alignOf(node)}>
+        {node}
+        <Box position="absolute" top={0} right={0}>
+          <Button
+            key={`blockmark:${id}`}
+            plain
+            dimColor={!isPinned}
+            label={isPinned ? '●' : '+'}
+            onPress={() => (isPinned ? remove($, id) : push($, item))}
+          />
+        </Box>
+      </Box>
+    ))
+  }
+  return tree
 }
 
 // A mark over the top-left of a transcript row: "+" on hover to pin it,
@@ -195,7 +260,7 @@ export const register: Register = on => {
     mark(
       $,
       e,
-      await next(e),
+      await withBlockMarks($, e, await next(e)),
       { id: e.requestId, text: oneLine(e.props.text), isReply: true, body: e.props.text },
       { left: e.props.isFirstOfReply ? 10 : 0 },
     ),
@@ -225,6 +290,7 @@ export const register: Register = on => {
         <Box key={`head:${item.id}`} flexDirection="row" columnGap={1}>
           <Text bold>{i + 1}</Text>
           <Text bold color={item.isReply ? REPLY_BORDER : PROMPT_BORDER}>{item.isReply ? 'Claude' : 'You'}</Text>
+          {item.block === undefined ? null : <Text dimColor>{item.lang ? `code ${item.lang}` : 'code'}</Text>}
           <Button key={`go:${item.id}`} label="移動" onPress={() => jump($, item)} />
           <Button key={`drop:${item.id}`} label="x" onPress={() => remove($, item.id)} />
         </Box>
