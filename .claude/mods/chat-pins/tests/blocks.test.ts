@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 import type { RenderElement } from 'claude-code'
 
-import { at, copyLabelPath, endLabel, locate, replaceAt, textOf, topLabel, unitsOf } from '../hooks/blocks'
+import { at, copyLabelPath, endLabel, headOf, locate, replaceAt, textOf, topLabel, unitsOf } from '../hooks/blocks'
 
 const REPLY = [
   '## 2. Method',
@@ -196,6 +196,14 @@ test('copyLabelPath finds the copy glyph in a block, as a Text or a Button label
   const withButton = box([box([box([button], { justifyContent: 'flex-end' }), text('• item')], { alignSelf: 'flex-start' })])
   expect(copyLabelPath(withButton, [0])).toEqual([0, 0, 0])
   expect(topLabel(at(withButton, [0]))).toBe('⧉ copy')
+})
+
+test('headOf is the reply opening with markup dropped', () => {
+  expect(headOf(REPLY)).toBe('2. Method')
+  expect(headOf('\n```sh\nls\n```\nAfter.')).toBe('ls')
+  expect(headOf('- **first** [item](https://x)\n- second')).toBe('- first item')
+  expect(headOf('| a | b |\n| --- | --- |\n| 1 | 2 |')).toBe('| a | b |')
+  expect(headOf('\n\n')).toBe('')
 })
 
 test('a reply framed in a row Box is not read as one row', () => {

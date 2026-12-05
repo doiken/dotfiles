@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, RenderElement, RenderInput, RenderNode, RenderSurface } from 'claude-code'
 
 import type { Item } from '../types'
-import { copyLabelPath, endLabel, locate, norm, replaceAt, topLabel, unitsOf } from './blocks'
+import { copyLabelPath, endLabel, headOf, locate, norm, replaceAt, topLabel, unitsOf } from './blocks'
 import type { Kind, Unit } from './blocks'
 
 // Change the tag when Item's fields change: it declines what an earlier
@@ -35,6 +35,9 @@ const cellsOf = (text: string) => [...text].reduce((sum, ch) => sum + cells(ch),
 
 // A pane entry shows this many rows until unfolded
 const FOLD_ROWS = 5
+
+// A block pin's header quotes this many cells of its reply's opening
+const HEAD_CELLS = 24
 
 // The head of `text` that fills FOLD_ROWS rows of `width` cells, a line
 // wrapping onto ceil(cells / width) rows, and how many rows are left out.
@@ -161,6 +164,8 @@ async function withBlockMarks($: EngineInterface, e: RenderInput<'AssistantMessa
   if (found.length === 0) return drawn
   const { Box, Button } = $.ui.resolve(e)
   const pinned = await read($, items)
+  // The reply's opening, shown beside each of its block pins in the pane
+  const head = fit(headOf(e.props.text), HEAD_CELLS)
   let tree = drawn
   for (const { unit, path } of found) {
     const id = blockId(e.requestId, unit.kind, unit.n)
@@ -171,6 +176,7 @@ async function withBlockMarks($: EngineInterface, e: RenderInput<'AssistantMessa
       block: unit.n,
       kind: unit.kind,
       lang: unit.lang,
+      head,
       isReply: true,
       text: oneLine(unit.lines.find(line => line.trim() !== '') ?? unit.lang ?? unit.kind),
       body: unit.raw,
@@ -328,7 +334,7 @@ export const register: Register = on => {
         <Box key={`head:${item.id}`} flexDirection="row" columnGap={1}>
           <Text bold>{i + 1}</Text>
           <Text bold color={item.isReply ? REPLY_BORDER : PROMPT_BORDER}>{item.isReply ? 'Claude' : 'You'}</Text>
-          {item.block === undefined ? null : <Text dimColor>{item.lang ? `${kindOf(item)} ${item.lang}` : kindOf(item)}</Text>}
+          {item.head ? <Text dimColor>{`「${item.head}」`}</Text> : null}
           <Button key={`go:${item.id}`} label="移動" onPress={() => jump($, item)} />
           <Button key={`drop:${item.id}`} label="x" onPress={() => remove($, item.id)} />
         </Box>

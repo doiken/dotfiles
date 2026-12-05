@@ -16,6 +16,8 @@ export type Item = {
   block?: number
   kind?: 'code' | 'list' | 'table' | 'quote'
   lang?: string
+  // the reply's opening line, cut short, shown beside a block pin in the pane
+  head?: string
 }
 
 declare module 'claude-code' {

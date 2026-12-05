@@ -128,6 +128,21 @@ export const unitsOf = (text: string): Unit[] => {
   return out
 }
 
+// The reply's opening, markup dropped: its first line that is not a fence
+// marker or a table rule, to tell one reply's pins from another's
+export const headOf = (text: string): string => {
+  const line = text.split('\n').find(one => !isBlank(one) && !OPEN.test(one) && !TABLE_SEP.test(one))
+  if (line === undefined) return ''
+  // Heading marks, links and emphasis go; a list marker or a number stays,
+  // since it is how the reply reads
+  return line
+    .replace(/^\s{0,3}#{1,6}\s+/, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\*\*|__|~~|`/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 type Tree = { type: string; props?: Record<string, unknown>; children?: RenderNode[] }
 const asTree = (node: RenderElement): Tree => node as unknown as Tree
 const isLeaf = (t: Tree) => t.type === 'Text' || t.type === 'Code' || t.type === 'Markdown'
