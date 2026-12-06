@@ -8,8 +8,7 @@
 #
 # claude --resume の選択画面は、最初の発言を Remote Control から行ったセッション
 # (transcript 先頭ユーザー行の entrypoint が sdk-cli)を出さず、本体の自動命名
-# (ai-title)も付けない。claude_recent はタイトル行が無い transcript を出さないので、
-# こちらは先頭ユーザー行の entrypoint で判定し、表示名は /rename の custom-title が
+# (ai-title)も付けない。そこで先頭ユーザー行の entrypoint で判定し、表示名は /rename の custom-title が
 # あればそれ、無ければ最初の発言文の先頭 40 字を使う。
 # 日時は transcript の mtime(最終書き込み)。
 # (transcript の構造は公式ドキュメントに記載がなく、実ファイルで確認した挙動)
