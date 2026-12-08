@@ -2,8 +2,7 @@
 # tmux 向け claude_session ラッパー(1テーマ = 1 tmux セッション運用)
 #   tcs save   : claude_session save に委譲(再起動前に実行)
 #   tcs list   : fork 系譜ごとに集約して一覧表示
-#   tcs resume : 系譜を1つ選び、配下セッションを tmux セッションに window として並べる
-#   tcs fork   : 新規 window で claude --resume --fork-session する(テーマ内で派生)
+#   tcs [resume] : 系譜を1つ選び、配下セッションを tmux セッションに window として並べる
 #   tcs restart [pane] : pane の claude を終了し、同じセッションを開き直す
 #   tcs split [pane]   : pane の隣に新しい pane を作り、同じセッションを resume する
 #
@@ -97,9 +96,8 @@ split() {
 case "${1:-}" in
   save)   claude_session save ;;
   list)   claude_session list | group | cut -f1 ;;
-  resume) resume ;;
-  fork)   tmux new-window -c "$PWD" claude --resume --fork-session ;;
+  resume|"") resume ;;
   restart) restart "${2:-${TMUX_PANE:?}}" ;;
   split)  split "${2:-${TMUX_PANE:?}}" ;;
-  *)      echo "usage: $(basename "$0") {save|list|resume|fork|restart|split}" >&2; exit 1 ;;
+  *)      echo "usage: $(basename "$0") [save|list|resume|restart|split]  (省略時は resume)" >&2; exit 1 ;;
 esac

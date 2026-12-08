@@ -3,7 +3,6 @@
 #   claude_session save   : アクティブなセッション一覧を保存する(再起動前に実行)
 #   claude_session list   : 保存済みセッションを cwd に関係なく一覧表示
 #   claude_session select : stdin の候補から1行選んでそのまま出力する(フィルタ)
-#   claude_session resume : カレントディレクトリのセッションを1つ選び claude --resume する
 #
 # tmux に依存しない。tmux 連携(復元)は bin/tcs 側が担当する。
 #
@@ -23,7 +22,7 @@ PROJECTS_DIR="$HOME/.claude/projects"
 SAVED="/var/tmp/claude_session.tsv"
 
 usage() {
-  echo "usage: $(basename "$0") {save|list|select|resume}" >&2
+  echo "usage: $(basename "$0") {save|list|select}" >&2
   exit 1
 }
 
@@ -127,27 +126,9 @@ default_select() {
   sed -n "${i}p" <<< "$rows"
 }
 
-cmd_resume() {
-  require_saved
-  local candidates selected id
-  # カレントディレクトリのセッションのみ対象(symlink 経由でも一致するよう物理パスでも比較)
-  # 表示は「日時 + セッション名」、ペイロードは sessionId
-  candidates=$(awk -F'\t' -v cwd="$PWD" -v pcwd="$(pwd -P)" 'BEGIN { OFS = "\t" }
-    $3 == cwd || $3 == pcwd { print $1 "  " $2, $4 }' "$SAVED")
-  if [ -z "$candidates" ]; then
-    echo "no saved sessions for $PWD" >&2
-    exit 1
-  fi
-  selected=$(printf '%s\n' "$candidates" | cmd_select)
-  [ -n "$selected" ] || exit 1
-  id=$(cut -f2 <<< "$selected")
-  exec claude --resume "$id"
-}
-
 case "${1:-}" in
   save)   cmd_save ;;
   list)   cmd_list ;;
   select) cmd_select ;;
-  resume) cmd_resume ;;
   *)      usage ;;
 esac
