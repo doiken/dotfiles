@@ -23,6 +23,8 @@ Plug 'bronson/vim-trailing-whitespace'
 
 Plug 'ctrlpvim/ctrlp.vim'
 
+Plug 'nordtheme/vim'
+
 " Initialize plugin system
 call plug#end()
 
@@ -32,7 +34,16 @@ call plug#end()
 ""
 syntax on
 filetype plugin indent off
-colorscheme desert
+" 24bit 色。tmux 内 (TERM=tmux-256color) では色指定のエスケープを明示する (:help xterm-true-color)
+let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+set termguicolors
+" プラグイン未導入時は desert に戻す
+try
+  colorscheme nord
+catch /^Vim\%((\a\+)\)\=:E185/
+  colorscheme desert
+endtry
 
 " vimfiler
 let g:vimfiler_as_default_explorer = 1
