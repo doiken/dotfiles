@@ -19,3 +19,5 @@ cask "yacreader"
 cask "tailscale-app"
 # Video, audio and image converter
 cask "shutter-encoder"
+# Audio tagger focusing on efficiency
+cask "kid3"
