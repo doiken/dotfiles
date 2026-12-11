@@ -1,0 +1,28 @@
+#!/bin/sh
+# MWAA local 用の一時クレデンシャル(スナップショット)を作り直す。
+#
+# いつ実行するか:
+#   - MWAA local の起動前
+#   - コンテナで次のエラーが出たとき(スナップショットの期限切れ。最長 1 時間)
+#       RuntimeError: Credentials were refreshed, but the refreshed credentials are still expired.
+#
+# このスクリプトが失敗するとき:
+#   - ログインセッション切れ(12 時間)。`aws login --profile signin` を実行してからやり直す
+#
+# 注意:
+#   - 残り 15 分以上ある間は同じクレデンシャルが出力され、期限は延びない
+#   - 表示される Expiration は UTC(日本時間は +9 時間)
+#   - コンテナ内で signin / mwaa-local-chain profile を使わない(ログインセッションが失効する)
+#
+# 仕組み: ~/.aws/config の mwaa-local-chain で assume role した結果を書き出し、
+#         コンテナ側の mwaa-local-runner がそのファイルを読む。
+# 出典: https://fout.qiita.com/sho-takeuchi/items/afe02c0de85574675d9c
+set -eu
+
+out="$HOME/.aws/mwaa-login-bridge.json"
+
+# 書き込み途中のファイルをコンテナが読まないよう、一時ファイル経由で置き換える
+umask 077
+aws configure export-credentials --profile mwaa-local-chain --format process > "$out.tmp"
+mv "$out.tmp" "$out"
+grep 'Expiration' "$out"

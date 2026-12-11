@@ -34,6 +34,10 @@ done
 
 ## App のインストールは setup.sh の brew bundle が Brewfile 経由で Brewfile.fout ごと扱う
 
+## fout / fout_logs へ個人用ファイル (compose.yml, config_local.yaml 等) をリンクする。
+## 下の unittest 構築が config_local.yaml を参照するため先に実行する
+~/Repositories/fout_sandbox/repos/setup.sh
+
 # for fout box
 docker_env=(
   fout
