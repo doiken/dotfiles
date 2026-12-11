@@ -145,6 +145,17 @@
     "commit": ""
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/scripts/trend-watch.sh"
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "matcher": "",
