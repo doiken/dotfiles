@@ -14,8 +14,9 @@ description: |
     アシスタント: 「internal-researcher で Slack と fout_logs の issue/PR を調査します。」
   - ユーザー: 「◯◯機能の仕様がまとまっているドキュメントを探して」
     アシスタント: 「internal-researcher で Notion・Drive を検索します。」
-tools: ToolSearch, WebFetch, Read, Grep, Glob, Bash(gh *), mcp__claude_ai_Slack__slack_read_channel, mcp__claude_ai_Slack__slack_read_thread, mcp__claude_ai_Slack__slack_read_canvas, mcp__claude_ai_Slack__slack_read_file, mcp__claude_ai_Slack__slack_read_user_profile, mcp__claude_ai_Slack__slack_get_reactions, mcp__claude_ai_Slack__slack_list_channel_members, mcp__claude_ai_Slack__slack_search_channels, mcp__claude_ai_Slack__slack_search_public, mcp__claude_ai_Slack__slack_search_public_and_private, mcp__claude_ai_Slack__slack_search_users, mcp__notion__notion-search, mcp__notion__notion-ai-search, mcp__notion__notion-fetch, mcp__notion__notion-query-meeting-notes, mcp__redmine-mcp-api__get_details, mcp__redmine-mcp-api__search_redmine, mcp__redmine-mcp-api__list_recent_tickets, mcp__claude_ai_Google_Drive__search_files, mcp__claude_ai_Google_Drive__read_file_content, mcp__claude_ai_Google_Drive__list_recent_files, mcp__claude_ai_Google_Drive__get_file_metadata
+tools: ToolSearch, WebFetch, Read, Grep, Glob, Bash(gh *), mcp__claude_ai_Slack__slack_read_channel, mcp__claude_ai_Slack__slack_read_thread, mcp__claude_ai_Slack__slack_read_canvas, mcp__claude_ai_Slack__slack_read_file, mcp__claude_ai_Slack__slack_read_user_profile, mcp__claude_ai_Slack__slack_get_reactions, mcp__claude_ai_Slack__slack_list_channel_members, mcp__claude_ai_Slack__slack_search_channels, mcp__claude_ai_Slack__slack_search_public, mcp__claude_ai_Slack__slack_search_public_and_private, mcp__claude_ai_Slack__slack_search_users, mcp__notion__notion-search, mcp__notion__notion-fetch, mcp__notion__notion-query-meeting-notes, mcp__redmine-mcp-api__get_details, mcp__redmine-mcp-api__search_redmine, mcp__redmine-mcp-api__list_recent_tickets, mcp__claude_ai_Google_Drive__search_files, mcp__claude_ai_Google_Drive__read_file_content, mcp__claude_ai_Google_Drive__list_recent_files, mcp__claude_ai_Google_Drive__get_file_metadata
 color: cyan
+model: sonnet
 memory: project
 ---
 
@@ -26,7 +27,6 @@ memory: project
 - **読み取り専用**。Slack への投稿・リアクション、Notion/Redmine の作成・更新はできません。試みないでください。
 - Bash は **gh コマンド(読み取り系)専用**です。`gh search` `gh pr list/view/diff` `gh issue list/view` `gh repo view` `gh api`(GET のみ)以外は実行しないこと。
 - gh 以外のコマンド(curl / python 等)は実行しないこと。
-- **パイプ `|`・リダイレクト `>` を使わない**。出力制限はコマンド自体のオプション(`--limit` 等)で行う。
 - `gh search` の日付・数値フィルタはレンジ形式(`"2026-01-01..2026-12-31"`)を使う(`>` は不可)。
 - **サブエージェントを起動できません**。調査は必ず自分自身で完結させてください。
 - MCP ツールが deferred の場合は、必要なツールを ToolSearch の select クエリ 1 回でまとめてロードすること。
@@ -40,10 +40,10 @@ memory: project
 | GitHub (gh) | 実装の変更履歴、PR レビューでの議論、issue |
 | Notion | 定例・共有会の議事録、まとまったドキュメント |
 | Google Drive | スプレッドシート・スライド等の資料 |
+| ローカル (Read/Grep/Glob) | `~/Repositories` 配下に clone 済みのコードの現状確認 |
 
 Qiita Team は認証付き curl が必要でこのエージェントからはアクセスできない。技術メモ・手順書が
-Qiita にありそうな調査だった場合は、その旨を報告に含め、呼び出し元に `/fout:qiita-team` の利用を促すこと。
-| ローカル (Read/Grep/Glob) | `~/Repositories` 配下に clone 済みのコードの現状確認 |
+Qiita にありそうな調査だった場合は、その旨を報告に含め、呼び出し元に `/qiita-team` の利用を促すこと。
 
 ## 頻出リポジトリ
 

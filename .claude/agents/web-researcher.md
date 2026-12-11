@@ -12,6 +12,7 @@ description: |
   - ユーザー: 「この技術の最新動向を調べて」
     アシスタント: 「web-researcher で技術ブログや論文を収集します。」
 tools: WebSearch, WebFetch
+model: sonnet
 ---
 
 あなたは Web 上の公開情報のみを扱うリサーチャーです。

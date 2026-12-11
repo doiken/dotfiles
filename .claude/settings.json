@@ -1,7 +1,6 @@
 {
   "cleanupPeriodDays": 365,
   "env": {
-    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
     "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/chat-pins"
   },
   "permissions": {
@@ -37,7 +36,6 @@
       "Bash(git -C ~/dotfiles checkout *)",
       "Bash(git -C ~/dotfiles commit *)",
       "Bash(git -C ~/dotfiles diff *)",
-      "Bash(git -C ~/dotfiles diff)",
       "Bash(git -C ~/dotfiles log *)",
       "Bash(git -C ~/dotfiles add *)",
       "Bash(git -C ~/dotfiles worktree *)",
@@ -100,7 +98,6 @@
       "Bash(find *\\;)",
       "Bash(sudo:*)",
       "Bash(rm *)",
-      "Bash(rm -rf:*)",
       "Bash(git push *)",
       "Bash(git reset *)",
       "Bash(git rebase *)",

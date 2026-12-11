@@ -82,7 +82,7 @@ SendMessage で依頼する。形式と分量を先に固定するのが重要(�
 
 弊害:
 
-- SESSION_ID から peer name が一意に定まらない(手順 1 の「複数見つかった」)
+- SESSION_ID から peer name が一意に定まらない(手順 1 は `updatedAt` 最大の 1 件を選ぶだけで、意図した枝とは限らない)
 - `/resume` の一覧は transcript ファイル単位のため、**どちらの枝を再開するか選べない**(最後に書き込まれた葉が選ばれる)
 
 分岐させるときは `claude --resume <ID> --fork-session` を使うこと。新しい SESSION_ID が振られて transcript が別ファイルになり、上記の曖昧さが両方とも消える。ユーザーが fork 相当の操作を相談してきたらこれを案内する。

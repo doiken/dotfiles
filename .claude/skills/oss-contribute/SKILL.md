@@ -31,8 +31,8 @@ OSSへのコントリビュート（主にバグ修正PR）を段階的に支援
 - **既存ユーザーの動作を壊す破壊的変更は避ける**。修正はあくまで既存の振る舞いを維持した上でのバグ修正や機能追加に留めること
 - **コードの修正を伴う**ものとする。document やコメント、テストのみの修正は対象外
 - **コンテキスト肥大を防ぐため、調査は subagent に委譲する**
-- **承認回数の最小化はグローバル CLAUDE.md の原則に従う**（`cd`・`&&`・パイプ・リダイレクト回避、`gh search` の日付・Stars フィルタはレンジ形式）。このスキル固有の適用: venv は `/var/tmp/osc/REPO/.venv/bin/python` のフルパスを使い、git 操作は `git -C /var/tmp/osc/REPO_NAME` で行う
-- **経験を蓄積・参照・ブラッシュアップする**。保存先は `~/.claude/skills/oss-contribute/experience/` 内。詳細は各ステップの「経験」項を参照
+- **承認回数の最小化はグローバル CLAUDE.md の原則に従う**（`cd` 回避、`gh search` の日付・Stars フィルタはレンジ形式）。このスキル固有の適用: venv は `/var/tmp/osc/REPO/.venv/bin/python` のフルパスを使い、git 操作は `git -C /var/tmp/osc/REPO_NAME` で行う
+- **経験を蓄積・参照・ブラッシュアップする**。保存先は `~/.claude/skills/oss-contribute/experience/` 内。ディレクトリやファイルがまだなければ読み込みをスキップし、終了時の追記で新規作成する。詳細は各ステップの「経験」項を参照
 
 ## 候補の品質チェックリスト
 
@@ -125,7 +125,7 @@ open でも closed でも PR が1件でもあれば除外。
 
 ユーザーが選んだ issue について、以下を実行する。
 
-**コマンド実行の原則**: venv の python フルパスを使い、`cd` / `source activate` / `&&` チェーンを避ける。
+**コマンド実行の原則**: venv の python フルパスを使い、`cd` / `source activate` を避ける。
 
 ```
 # 例: clone & setup（各コマンドを個別に実行）

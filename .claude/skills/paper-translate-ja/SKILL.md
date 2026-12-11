@@ -54,7 +54,7 @@ description: 英語の学術論文PDFを日本語化して理解補助するス�
 
 ### Step 2: PDF を画像化
 
-承認回数を減らすため、各コマンドは独立して呼び出す (`&&` チェーン・`|` パイプ・`>` リダイレクトは避ける。`cd` も使わずフルパスで指定する)。
+`cd` を使わずフルパスで指定する。
 
 ```bash
 mkdir -p <output_dir>/pages
@@ -66,7 +66,7 @@ pdftoppm -png -r 110 <input.pdf> <output_dir>/pages/p
 
 `-r 110` (110 dpi) はファイルサイズと解像度のバランスが良い既定値。読みづらいと感じたら `-r 130` まで上げる。
 
-ページ数の確認は **Glob ツール** (`<output_dir>/pages/p-*.png`) を使う。Bash で `ls | wc -l` のようにパイプを使うと承認パターンにマッチしない。
+ページ数の確認は **Glob ツール** (`<output_dir>/pages/p-*.png`) を使う。
 
 ### Step 3: PDF全体を読む
 
